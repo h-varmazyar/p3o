@@ -76,6 +76,7 @@ func (s Service) loadLink(ctx context.Context, key string) (entities.Link, error
 			return entities.Link{}, cachedLink.Error
 		}
 
+		link.Immediate = cachedLink.Iimmidiate
 		link.RealLink = cachedLink.URL
 		link.OwnerId = cachedLink.OwnerID
 		link.ID = cachedLink.ID
@@ -89,6 +90,7 @@ func (s Service) loadLink(ctx context.Context, key string) (entities.Link, error
 			return entities.Link{}, err
 		}
 
+		cachedLink.Iimmidiate = link.Immediate
 		cachedLink.URL = link.RealLink
 		cachedLink.OwnerID = link.OwnerId
 		cachedLink.ID = link.ID

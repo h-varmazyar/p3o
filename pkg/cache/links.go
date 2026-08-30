@@ -11,10 +11,11 @@ import (
 )
 
 type Link struct {
-	URL     string
-	ID      uint
-	OwnerID uint
-	Error   *errors.Error
+	URL        string
+	ID         uint
+	OwnerID    uint
+	Iimmidiate bool
+	Error      *errors.Error
 }
 
 type LinkRedisCache struct {
