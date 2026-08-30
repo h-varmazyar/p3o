@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^docker exec redis redis-cli -a 'Redi3P@sS' INFO persistence \\| grep -E 'rdb_last_bgsave_status\\|rdb_last_save_time\\|rdb_bgsave_in_progress'$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

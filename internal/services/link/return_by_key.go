@@ -28,7 +28,7 @@ func (s Service) ReturnByKey(ctx context.Context, key, password string) (domain.
 		if password == "" {
 			return domain.Link{}, errors.ErrLinkProtectedByPassword
 		}
-		if err:= utils.CompareHashPassword(password, link.Password); err!= nil {
+		if err := utils.CompareHashPassword(password, link.Password); err != nil {
 			return domain.Link{}, errors.ErrInvalidLinkPassword
 		}
 	}

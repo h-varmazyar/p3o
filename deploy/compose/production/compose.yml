@@ -7,7 +7,7 @@ networks:
 services:
   postgres:
     container_name: postgres
-    image: docker.iranserver.com/postgres:17
+    image: postgres:17
     env_file:
       - ./.env
     volumes:
@@ -20,14 +20,14 @@ services:
 
   redis:
     container_name: redis
-    image: docker.iranserver.com/bitnami/redis:latest
-    command: redis-server --requirepass ${REDIS_PASSWORD}
+    image: bitnami/redis:latest
+    command: redis-server --requirepass ${REDIS_PASSWORD} --dir /bitnami/redis
     environment:
       - ALLOW_EMPTY_PASSWORD=no
     env_file:
       - ./.env
     volumes:
-      - redis_p3o_data:/var/lib/redis
+      - redis_p3o_data:/bitnami/redis
     networks:
       - p3o
     ports:
@@ -36,7 +36,7 @@ services:
 
   p3o:
     container_name: p3o
-    image: docker.iranserver.com/gatec/p3o:${VERSION}
+    image: gatec/p3o:${VERSION}
     env_file:
       - ./.env
     networks:
