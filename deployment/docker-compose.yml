@@ -1,0 +1,93 @@
+# p3o stack — infra + server + frontend.
+# Host nginx (not Docker) terminates the public port and proxies
+# / → frontend and /api/ → server (nginx/p3o.conf.template).
+# Infra is published on 127.0.0.1 only (90xx ports); apps on 80xx.
+#
+# Every server-side service runs the same image (SERVER_IMAGE) and picks its
+# binary with `entrypoint`: p3o (API).
+
+name: p3o
+
+services:
+# Infra images run on 90xx ports (localhost only)
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB_NAME:-p3o}
+      POSTGRES_USER: ${POSTGRES_USER:-p3o}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-p3o-Postgres-password}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-9032}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      p3o:
+        ipv4_address: 10.20.0.20
+
+  redis:
+    image: bitnami/redis:latest
+    command: redis-server --requirepass ${REDIS_PASSWORD} --dir /bitnami/redis
+    environment:
+      - ALLOW_EMPTY_PASSWORD=no
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/bitnami/redis
+    networks:
+      p3o:
+        ipv4_address: 10.20.0.30
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-9079}:6379"
+    restart: always
+
+# App images run on 80xx ports
+  frontend:
+    image: ${FRONTEND_IMAGE:?set FRONTEND_IMAGE in .env}
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_BIND_ADDRESS:-127.0.0.1}:${FRONTEND_HOST_PORT:-8091}:3000"
+    networks:
+      p3o:
+        ipv4_address: 10.20.10.20
+
+  server:
+    image: ${SERVER_IMAGE:?set SERVER_IMAGE in .env}
+    env_file:
+      - ./.env
+    restart: unless-stopped
+    environment:
+      LOG_FILE: /app/logs/p3o.log
+    ports:
+      - "${SERVER_BIND_ADDRESS:-127.0.0.1}:${SERVER_HOST_PORT:-8575}:${SERVER_PORT:-8575}"
+    volumes:
+      - ./server/logs:/app/logs
+      - ./server/tdlib:/app/.tdlib2
+      - ./server/secrets:/app/configs/secrets:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      p3o:
+        ipv4_address: 10.20.10.10
+
+volumes:
+  # Fixed names: renaming the compose project must not switch to empty volumes.
+  postgres-data:
+    name: p3o_postgres-data
+  redis-data:
+    name: p3o_redis-data
+
+networks:
+  p3o:
+    name: p3o
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.20.0.0/16
+          gateway: 10.20.0.1

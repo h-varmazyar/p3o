@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Map brand tokens to shadcn vars */
+    --background: 170 55% 96%;       /* brand-navy-50 */
+    --foreground: 180 7% 18%;        /* brand-navy-800 */
+
+    --card: 0 0% 100%;
+    --card-foreground: 180 7% 18%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 180 7% 18%;
+
+    --primary: 180 64% 42%;          /* brand-blue-600 */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 173 44% 89%;        /* brand-navy-100 */
+    --secondary-foreground: 176 18% 30%;
+
+    --muted: 170 55% 96%;
+    --muted-foreground: 175 17% 39%; /* brand-navy-500 */
+
+    --accent: 180 64% 42%;           /* brand-blue-500 */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 180 64% 42%;             /* brand-blue-500 */
+
+    --radius: 0.75rem;               /* 12px = rounded-xl */
+
+    --chart-1: 180 64% 42%;
+    --chart-2: 181 61% 23%;
+    --chart-3: 178 62% 47%;
+    --chart-4: 161 94% 30%;
+    --chart-5: 32 95% 44%;
+    --chart-6: 0 72% 51%;
+  }
+
+  .dark {
+    --background: 180 9% 9%;         /* brand-navy-950 */
+    --foreground: 170 55% 96%;       /* brand-navy-50 */
+
+    --card: 180 7% 13%;              /* brand-navy-900 */
+    --card-foreground: 170 55% 96%;
+
+    --popover: 180 7% 13%;
+    --popover-foreground: 170 55% 96%;
+
+    --primary: 180 64% 42%;          /* brand-blue-500 */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 177 17% 24%;        /* brand-navy-700 */
+    --secondary-foreground: 173 44% 89%;
+
+    --muted: 180 7% 13%;
+    --muted-foreground: 175 14% 49%; /* brand-navy-400 */
+
+    --accent: 180 64% 42%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 91% 71%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 180 7% 18%;             /* brand-navy-800 */
+    --input: 180 7% 18%;
+    --ring: 180 64% 42%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-brand-navy-50 text-brand-navy-800 antialiased transition-colors duration-300;
+    min-height: 100vh;
+  }
+
+  .dark body {
+    @apply bg-brand-navy-950 text-brand-navy-50;
+  }
+
+  a {
+    @apply transition-colors duration-200;
+  }
+}
+
+@layer components {
+  /* Buttons */
+  .btn-primary {
+    @apply w-full rounded-xl bg-brand-blue-600 px-4 py-2.5 text-sm font-medium text-white
+    transition-all hover:bg-brand-blue-700
+    focus:outline-none focus:ring-2 focus:ring-brand-blue-500/40
+    active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .dark .btn-primary {
+    @apply bg-brand-blue-500 shadow-glow hover:bg-brand-blue-400;
+  }
+
+  .btn-action-primary {
+    @apply inline-flex items-center justify-center gap-2
+    rounded-xl bg-brand-blue-600 px-4 py-2.5 text-sm font-medium text-white
+    transition-all hover:bg-brand-blue-700
+    focus:outline-none focus:ring-2 focus:ring-brand-blue-500/40
+    active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply rounded-lg border border-brand-navy-200 px-3 py-2 text-xs font-medium
+    text-brand-navy-700 hover:bg-brand-navy-50
+    transition-all active:scale-[0.98]
+    dark:border-brand-navy-700 dark:text-brand-navy-200 dark:hover:bg-brand-navy-800;
+  }
+
+  /* Input */
+  .input-field {
+    @apply w-full rounded-xl border border-brand-navy-200 bg-white px-4 py-2.5
+    text-sm text-brand-navy-900 outline-none transition-all
+    placeholder:text-brand-navy-300
+    focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-500/25
+    dark:border-brand-navy-700 dark:bg-brand-navy-900 dark:text-brand-navy-50
+    dark:placeholder:text-brand-navy-500
+    dark:focus:border-brand-blue-400 dark:focus:ring-brand-blue-400/25;
+  }
+
+  /* Card */
+  .card-base {
+    @apply rounded-xl border border-brand-navy-100 bg-white
+    dark:border-brand-navy-800 dark:bg-brand-navy-900;
+  }
+
+  .card-elevated {
+    @apply rounded-2xl border border-brand-navy-100/80 bg-white/90 shadow-card backdrop-blur-md
+    dark:border-brand-navy-800 dark:bg-brand-navy-900/90 dark:shadow-card-dark;
+  }
+
+  /* Page header */
+  .page-header-title {
+    @apply text-xl font-bold text-brand-navy-800 dark:text-white;
+  }
+
+  .page-header-desc {
+    @apply text-sm text-brand-navy-500 dark:text-brand-navy-400;
+  }
+}
+
+/* RTL helpers */
+[dir="rtl"] .space-x-reverse {
+  --tw-space-x-reverse: 1;
+}

@@ -1,4 +1,35 @@
+# Environment files and credentials
+.env
+.env.*
+!.env.example
 *.secret
-*.env
+*.secret.*
+*.pem
+*.key
+*.p12
+*.pfx
 
-.idea
+# Local runtime data
+**/secrets/**
+!**/secrets/**/.gitkeep
+**/uploads/**
+!**/uploads/**/.gitkeep
+**/logs/**
+**/tdlib/
+
+# Build output and dependencies
+node_modules/
+**/.next/
+dist/
+coverage/
+out/
+*.tsbuildinfo
+
+# Local editor and OS files
+.idea/
+.DS_Store
+
+# Package-manager logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
