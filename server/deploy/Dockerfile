@@ -1,6 +1,6 @@
 FROM golang:1.26-alpine AS builder
 
-ARG CMD_PATH=./cmd/main.go
+ARG CMD_PATH=./cmd
 
 WORKDIR /src
 
