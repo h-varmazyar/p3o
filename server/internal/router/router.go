@@ -55,22 +55,12 @@ func (r Router) StartServing(ginEngine *gin.Engine, address string) error {
 
 func (r Router) RegisterRoutes(ginRouter *gin.Engine) {
 	r.log.Infof("********** registering routes")
-	//ginRouter.Use(func(c *gin.Context) {
-	//	c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-	//	c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
-	//	c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization, accept, origin, Cache-Control, X-Requested-With")
-	//	c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS, GET, PUT, DELETE, PATCH")
-	//
-	//	if c.Request.Method == "OPTIONS" {
-	//		c.AbortWithStatus(http.StatusNoContent)
-	//		return
-	//	}
-	//
-	//	c.Next()
-	//})
+	ginRouter.Use(gin.Recovery())
+	ginRouter.Use(gin.Logger())
 	ginRouter.Use(middlewares.CORSMiddleware())
 	// apiRouter := ginRouter.Group("/api")
 	r.v1Router.RegisterRoutes(ginRouter.Group("/"))
+	r.log.Info("all routes registered")
 }
 
 func handleRedirects(router *gin.Engine, linkSrv linkService) {
@@ -84,8 +74,4 @@ func handleRedirects(router *gin.Engine, linkSrv linkService) {
 		}
 		c.Redirect(http.StatusTemporaryRedirect, link.Url)
 	})
-}
-
-func getIpAddress(c *gin.Context) string {
-	return c.Request.RemoteAddr
 }

@@ -1,59 +1,79 @@
-# Template — rendered by scripts/render-nginx.sh from deployment/.env.
-# Upstream bind addresses + ports come from the same vars docker-compose uses, so
-# nginx always points at the port the container was actually published on.
-# Every brace-style variable (dollar + {NAME}) is substituted and must be set
-# in .env; nginx's own $vars ($host, $remote_addr, ...) are left untouched.
-
 # ==========================================
 # 1. HTTP → HTTPS
 # ==========================================
 server {
     listen 80;
-    server_name ${NGINX_SERVER_NAME};
+    server_name p3o.ir www.p3o.ir api.p3o.ir;
 
     return 301 https://$host$request_uri;
 }
 
 # ==========================================
-# 2. Frontend + Backend API (HTTPS)
+# 2. API Subdomain → Backend
 # ==========================================
 server {
     listen 443 ssl;
-    server_name ${NGINX_SERVER_NAME};
+    server_name api.p3o.ir;
 
-    # تنظیمات گواهینامه SSL (مسیرها از .env)
     ssl_certificate     ${NGINX_SSL_CERTIFICATE};
     ssl_certificate_key ${NGINX_SSL_CERTIFICATE_KEY};
 
-    # تنظیمات امنیتی پیشنهادی SSL
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_prefer_server_ciphers on;
     ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;
 
-    # هدایت ترافیک مسیر /api به سرویس بک‌اند داکر (server)
-    # با اسلش انتهای proxy_pass، پیشوند /api حذف می‌شود: /api/v1/... → /v1/...
-    location /api/ {
-        proxy_pass http://${SERVER_BIND_ADDRESS}:${SERVER_HOST_PORT}/;
+    location / {
+        proxy_pass http://${SERVER_BIND_ADDRESS}:${SERVER_HOST_PORT};
 
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
 
-        # تنظیمات مناسب برای وب‌سوکت یا کانکشن‌های طولانی
         proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
+    }
+}
+
+# ==========================================
+# 3. Main Domain → Backend → Frontend Fallback
+# ==========================================
+server {
+    listen 443 ssl;
+    server_name p3o.ir www.p3o.ir;
+
+    ssl_certificate     ${NGINX_SSL_CERTIFICATE};
+    ssl_certificate_key ${NGINX_SSL_CERTIFICATE_KEY};
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers on;
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;
+
+    # First: Send all requests to Backend
+    location / {
+        proxy_pass http://${SERVER_BIND_ADDRESS}:${SERVER_HOST_PORT};
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_http_version 1.1;
+
+        # Forward only 404 responses to Frontend
+        proxy_intercept_errors on;
+        error_page 404 = @frontend;
     }
 
-    # فرانت‌اند (Vite SPA بدون base path) از ریشه سرو می‌شود؛
-    # مسیرهای SPA و /assets/ را nginx داخل کانتینر frontend پاسخ می‌دهد.
-    location / {
+    # Second: If Backend returns 404, try Frontend
+    location @frontend {
         proxy_pass http://${FRONTEND_BIND_ADDRESS}:${FRONTEND_HOST_PORT};
 
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Do not intercept Frontend's own 404 response
+        proxy_intercept_errors off;
     }
 }
