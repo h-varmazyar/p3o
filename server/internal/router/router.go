@@ -69,8 +69,8 @@ func (r Router) RegisterRoutes(ginRouter *gin.Engine) {
 	//	c.Next()
 	//})
 	ginRouter.Use(middlewares.CORSMiddleware())
-	apiRouter := ginRouter.Group("/api")
-	r.v1Router.RegisterRoutes(apiRouter)
+	// apiRouter := ginRouter.Group("/api")
+	r.v1Router.RegisterRoutes(ginRouter.Group("/"))
 }
 
 func handleRedirects(router *gin.Engine, linkSrv linkService) {
