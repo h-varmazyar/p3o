@@ -35,7 +35,7 @@ server {
 }
 
 # ==========================================
-# 3. Main Domain → Backend → Frontend Fallback
+# 3. Main Domain → Short Links + Frontend
 # ==========================================
 server {
     listen 443 ssl;
@@ -48,8 +48,8 @@ server {
     ssl_prefer_server_ciphers on;
     ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;
 
-    # First: Send all requests to Backend
-    location / {
+    # Exactly one path segment → Backend
+    location ~ ^/[^/]+/?$ {
         proxy_pass http://${SERVER_BIND_ADDRESS}:${SERVER_HOST_PORT};
 
         proxy_set_header Host $host;
@@ -59,12 +59,24 @@ server {
 
         proxy_http_version 1.1;
 
-        # Forward only 404 responses to Frontend
+        # Backend 404 → Frontend
         proxy_intercept_errors on;
         error_page 404 = @frontend;
     }
 
-    # Second: If Backend returns 404, try Frontend
+    # Multiple path segments or root → Frontend
+    location / {
+        proxy_pass http://${FRONTEND_BIND_ADDRESS}:${FRONTEND_HOST_PORT};
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_intercept_errors off;
+    }
+
+    # Backend 404 fallback → Frontend
     location @frontend {
         proxy_pass http://${FRONTEND_BIND_ADDRESS}:${FRONTEND_HOST_PORT};
 
@@ -73,7 +85,6 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
 
-        # Do not intercept Frontend's own 404 response
         proxy_intercept_errors off;
     }
 }
